@@ -4,7 +4,7 @@ from langchain_ollama import ChatOllama
 from langchain_core.prompts import ChatPromptTemplate
 
 # Initialisation du LLM local
-llm = ChatOllama(model="qwen3:8b", temperature=0) 
+llm = ChatOllama(model="qwen14b-opt:latest", temperature=0) 
 
 # Le cerveau de l'agent : Son Prompt
 analyst_prompt = ChatPromptTemplate.from_messages([
@@ -35,6 +35,8 @@ class GraphState(TypedDict):
     dashboard_json: str
     erreurs: str
     tentatives: int  # <-- NOUVEAU
+    # --- 1. Mise à jour de l'état ---
+
 
 def get_database_schema(db_path="entreprise_test.db"):
     """Extrait le schéma de création des tables de la base de données."""
@@ -166,15 +168,7 @@ def agent_data_engineer(state: GraphState):
         print("❌ Format JSON invalide.")
         return {"erreurs": f"Format JSON invalide. L'erreur est : {str(e)}. Renvoie uniquement du JSON.", "tentatives": tentatives}
 
-# --- 1. Mise à jour de l'état ---
-# (Assure-toi que ta classe GraphState tout en haut ressemble bien à ça)
-class GraphState(TypedDict):
-    question_utilisateur: str
-    schema_db: str
-    kpis_proposes: str
-    donnees_brutes: dict  # Ajouté à l'étape 2
-    dashboard_json: str   # Le résultat final de l'étape 3
-    erreurs: str
+
 
 def decide_to_loop(state: GraphState):
     """Décide s'il faut relancer l'ingénieur ou passer au designer."""
@@ -191,7 +185,7 @@ def decide_to_loop(state: GraphState):
         print("➡️ Décision : Pas d'erreur -> On passe au Designer.")
         return "continue"
     
-# --- 2. Le Prompt du Data Designer (Corrigé) ---
+# --- 2. Le Prompt du Data Designer ---
 designer_prompt = ChatPromptTemplate.from_messages([
     ("system", """Tu es un expert en Data Visualization et conception d'interfaces.
 Ton rôle est de prendre des données métier brutes et de concevoir la structure JSON d'un Dashboard pour une application React.
@@ -213,13 +207,52 @@ RÈGLES STRICTES :
             "title": "Chiffre d'affaires total",
             "value": 30867904.43
         }},
+     {{
+            "id": "kpi_2",
+            "type": "MetricCard",
+            "title": ".................",
+            "value": ................
+        }},
+     {{
+            "id": "kpi_3",
+            "type": "MetricCard",
+            "title": "...................",
+            "value": .................
+        }},
+     {{
+            "id": "kpi_4",
+            "type": "MetricCard",
+            "title": "......................",
+            "value": ...............
+        }},
         {{
             "id": "chart_1",
             "type": "BarChart",
             "title": "Top 3 Régions",
             "labels": ["Nord", "Centre", "Sud"],
             "data": [7350978, 6643460, 5000000]
-        }}
+        }},
+     {{
+            "id": "chart_2",
+            "type": "",
+            "title": "",
+            "labels": [],
+            "data": []
+        }},
+     {{
+            "id": "chart_3",
+            "type": "",
+            "title": "",
+            "labels": [],
+            "data": []
+        }},
+     {{
+            "id": "chart_4",
+            "type": "",
+            "title": "",
+            "labels": [],
+            "data": []
+        }},
     ]
 }}"""),
     
